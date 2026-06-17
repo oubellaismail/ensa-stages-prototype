@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  nom       String
+  prenom    String
+  role      String   // ETUDIANT | ENCADRANT | ADMIN | ENTREPRISE
+  filiere   String?  // SITCN, SDBDIA, DEVLA, GESI...
+  cycle     String?  // CI2, CI1, CP1
+  createdAt DateTime @default(now())
+
+  rapportsEtudiant   Rapport[]   @relation("EtudiantRapport")
+  rapportsEncadrant  Rapport[]   @relation("EncadrantRapport")
+  conventionsEtud    Convention[] @relation("EtudiantConvention")
+  conventionsMaitre  Convention[] @relation("MaitreConvention")
+}
+
+model Entreprise {
+  id          String       @id @default(cuid())
+  nom         String
+  ville       String
+  secteur     String
+  conventions Convention[]
+}
+
+model SoutenanceSlot {
+  id        String   @id @default(cuid())
+  date      DateTime
+  salle     String
+  jury      String
+  rapportId String?  @unique
+  rapport   Rapport? @relation(fields: [rapportId], references: [id])
+}
+
+model Rapport {
+  id           String   @id @default(cuid())
+  titre        String
+  fichierNom   String?
+  fichierPath  String?
+  statut       String   @default("BROUILLON") // BROUILLON | DEPOSE | VALIDE | REJETE
+  noteEncadrant Int?
+  commentaire  String?
+  deposeLe     DateTime?
+  valideLe     DateTime?
+  createdAt    DateTime @default(now())
+
+  etudiantId   String
+  etudiant     User     @relation("EtudiantRapport", fields: [etudiantId], references: [id])
+  encadrantId  String?
+  encadrant    User?    @relation("EncadrantRapport", fields: [encadrantId], references: [id])
+
+  slot         SoutenanceSlot?
+}
+
+model Convention {
+  id              String   @id @default(cuid())
+  reference       String   @unique
+  titreStage      String
+  dateDebut       DateTime
+  dateFin         DateTime
+  statut          String   @default("BROUILLON")
+  // BROUILLON | ENVOYEE | SIGNEE_ETUDIANT | SIGNEE_ENTREPRISE | SIGNEE_ADMIN | VALIDEE | REJETEE
+
+  creeLe              DateTime  @default(now())
+  envoyeeLe           DateTime?
+  signeeEtudiantLe    DateTime?
+  signeeEntrepriseLe  DateTime?
+  signeeAdminLe       DateTime?
+  valideeLe           DateTime?
+
+  etudiantId    String
+  etudiant      User       @relation("EtudiantConvention", fields: [etudiantId], references: [id])
+  maitreStageId String
+  maitreStage   User       @relation("MaitreConvention", fields: [maitreStageId], references: [id])
+  entrepriseId  String
+  entreprise    Entreprise @relation(fields: [entrepriseId], references: [id])
+}

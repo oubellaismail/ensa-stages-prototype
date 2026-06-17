@@ -1,0 +1,9 @@
+node_modules
+.next
+*.db
+*.db-journal
+prisma/dev.db*
+.env
+uploads/
+tsconfig.tsbuildinfo
+.DS_Store

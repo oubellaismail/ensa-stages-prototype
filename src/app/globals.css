@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f8fafc;
+}
+
+body {
+  background: var(--bg);
+  color: #1e293b;
+}
+
+.btn {
+  @apply inline-flex items-center gap-2 px-4 py-2 rounded-md font-medium text-sm transition;
+}
+.btn-primary {
+  @apply btn bg-ensa text-white hover:bg-ensa-light;
+}
+.btn-secondary {
+  @apply btn bg-white border border-slate-300 text-slate-700 hover:bg-slate-50;
+}
+.btn-success {
+  @apply btn bg-emerald-600 text-white hover:bg-emerald-700;
+}
+.card {
+  @apply bg-white rounded-lg border border-slate-200 shadow-sm p-6;
+}
+.badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
